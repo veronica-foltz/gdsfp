@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from app.routers import forecast
 from app.routers import fiscal
+from app.routers import economic
 
 app = FastAPI(
     title="GDS&FP",
@@ -10,6 +11,7 @@ app = FastAPI(
 
 app.include_router(forecast.router)
 app.include_router(fiscal.router)
+app.include_router(economic.router)
 
 @app.get("/")
 def root():
