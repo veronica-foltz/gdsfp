@@ -11,6 +11,15 @@ from app.algorithms.risk_metrics import (
     calculate_risk_metrics
 )
 
+from app.schemas.quantitative import (
+    SensitivityRequest,
+    SensitivityResponse
+)
+
+from app.algorithms.sensitivity_analysis import (
+    calculate_sensitivity
+)
+
 
 router = APIRouter(
     prefix="/quantitative",
@@ -44,6 +53,31 @@ def create_monte_carlo_simulation(
             start_year=request.start_year,
             stress_threshold=request.stress_threshold
         )
+
+    except ValueError as error:
+
+        raise HTTPException(
+            status_code=422,
+            detail=str(error)
+        )
+
+@router.post(
+    "/sensitivity",
+    response_model=SensitivityResponse
+)
+def create_sensitivity_analysis(
+    request: SensitivityRequest
+):
+
+    try:
+
+        results = calculate_sensitivity(
+            **request.model_dump()
+        )
+
+        return {
+            "results": results
+        }
 
     except ValueError as error:
 
