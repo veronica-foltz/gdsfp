@@ -4,6 +4,7 @@ from app.routers import fiscal
 from app.routers import economic
 from app.routers import country_profile
 from app.routers import scenario
+from app.routers import quantitative
 
 app = FastAPI(
     title="GDS&FP",
@@ -16,6 +17,7 @@ app.include_router(fiscal.router)
 app.include_router(economic.router)
 app.include_router(country_profile.router)
 app.include_router(scenario.router)
+app.include_router(quantitative.router)
 
 @app.get("/")
 def root():
