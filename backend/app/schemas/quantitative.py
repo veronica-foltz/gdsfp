@@ -31,6 +31,8 @@ class MonteCarloRequest(BaseModel):
 
     seed: Optional[int] = Field(default=None, ge=0)
 
+    correlation_matrix: Optional[List[List[float]]] = None
+
 
 class AnnualRiskProjection(BaseModel):
 

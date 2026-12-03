@@ -2,6 +2,10 @@ import numpy as np
 
 from typing import Optional
 
+from app.algorithms.correlation import (
+    build_covariance_matrix
+)
+
 
 def simulate_debt(
     initial_debt: float,
@@ -13,7 +17,8 @@ def simulate_debt(
     primary_balance_std: float,
     years: int,
     simulations: int = 10000,
-    seed: Optional[int] = None
+    seed: Optional[int] = None,
+    correlation_matrix: Optional[list] = None
 ) -> np.ndarray:
 
     if not np.isfinite(initial_debt) or initial_debt < 0:
@@ -46,6 +51,15 @@ def simulate_debt(
     if interest_rate_mean < 0 or gdp_growth_mean <= -1:
         raise ValueError("Invalid economic assumptions")
 
+    covariance = None
+
+    if correlation_matrix is not None:
+
+        covariance = build_covariance_matrix(
+            std_devs,
+            correlation_matrix
+        )
+
     rng = np.random.default_rng(seed)
 
     debt_paths = np.zeros(
@@ -56,23 +70,38 @@ def simulate_debt(
 
     for year in range(1, years + 1):
 
-        interest_rates = rng.normal(
-            interest_rate_mean,
-            interest_rate_std,
-            simulations
-        )
+        if covariance is not None:
 
-        growth_rates = rng.normal(
-            gdp_growth_mean,
-            gdp_growth_std,
-            simulations
-        )
+            samples = rng.multivariate_normal(
+                mean=means,
+                cov=covariance,
+                size=simulations,
+                check_valid="raise",
+                method="eigh"
+            )
+            interest_rates = samples[:, 0]
+            growth_rates = samples[:, 1]
+            primary_balances = samples[:, 2]
 
-        primary_balances = rng.normal(
-            primary_balance_mean,
-            primary_balance_std,
-            simulations
-        )
+        else:
+
+            interest_rates = rng.normal(
+                interest_rate_mean,
+                interest_rate_std,
+                simulations
+            )
+
+            growth_rates = rng.normal(
+                gdp_growth_mean,
+                gdp_growth_std,
+                simulations
+            )
+
+            primary_balances = rng.normal(
+                primary_balance_mean,
+                primary_balance_std,
+                simulations
+            )
 
         interest_rates = np.maximum(
             interest_rates, 0

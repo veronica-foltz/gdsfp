@@ -158,3 +158,93 @@ def test_invalid_threshold():
         calculate_risk_metrics(
             debt_paths, 2026, 0
         )
+
+def test_correlated_simulation():
+
+    results = simulate_debt(
+        1.25, 0.05, 0.01,
+        0.03, 0.02,
+        -0.04, 0.015,
+        years=30,
+        simulations=1000,
+        seed=42,
+        correlation_matrix=[
+            [1.0, -0.3, -0.2],
+            [-0.3, 1.0, 0.6],
+            [-0.2, 0.6, 1.0]
+        ]
+    )
+
+    assert results.shape == (1000, 31)
+    assert np.all(np.isfinite(results))
+
+
+def test_correlated_reproducibility():
+
+    assumptions = {
+        "initial_debt": 1.25,
+        "interest_rate_mean": 0.05,
+        "interest_rate_std": 0.01,
+        "gdp_growth_mean": 0.03,
+        "gdp_growth_std": 0.02,
+        "primary_balance_mean": -0.04,
+        "primary_balance_std": 0.015,
+        "years": 30,
+        "simulations": 1000,
+        "seed": 42,
+        "correlation_matrix": [
+            [1.0, -0.3, -0.2],
+            [-0.3, 1.0, 0.6],
+            [-0.2, 0.6, 1.0]
+        ]
+    }
+
+    first = simulate_debt(**assumptions)
+    second = simulate_debt(**assumptions)
+
+    assert np.array_equal(first, second)
+
+
+def test_correlated_zero_uncertainty():
+
+    results = simulate_debt(
+        1.25, 0.05, 0,
+        0.03, 0,
+        -0.04, 0,
+        years=30,
+        simulations=100,
+        seed=42,
+        correlation_matrix=[
+            [1.0, -0.3, -0.2],
+            [-0.3, 1.0, 0.6],
+            [-0.2, 0.6, 1.0]
+        ]
+    )
+
+    deterministic = forecast_debt(
+        1.25, 0.05, 0.03, -0.04, 2026, 30
+    )
+
+    expected = np.array([
+        item["debt_to_gdp"]
+        for item in deterministic
+    ])
+
+    assert np.allclose(results, expected)
+
+
+def test_invalid_simulation_correlation():
+
+    with pytest.raises(ValueError):
+        simulate_debt(
+            1.25, 0.05, 0.01,
+            0.03, 0.02,
+            -0.04, 0.015,
+            years=30,
+            simulations=1000,
+            correlation_matrix=[
+                [1.0, 2.0, 0.0],
+                [2.0, 1.0, 0.0],
+                [0.0, 0.0, 1.0]
+            ]
+        )
