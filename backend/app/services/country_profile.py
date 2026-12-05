@@ -9,6 +9,10 @@ from app.algorithms.economic_metrics import (
     calculate_nominal_gdp_growth
 )
 
+from app.services.concurrent_data import (
+    fetch_indicators_concurrently
+)
+
 PROFILE_INDICATORS = {
     "gdp": "NY.GDP.MKTP.CD",
     "real_gdp_growth": "NY.GDP.MKTP.KD.ZG",
@@ -18,18 +22,15 @@ PROFILE_INDICATORS = {
     "population": "SP.POP.TOTL"
 }
 
-def get_country_indicators(country_code: str) -> dict:
+def get_country_indicators(
+    country_code: str
+) -> dict:
 
-    country_code = country_code.upper()
-
-    indicators = {}
-
-    for name, code in PROFILE_INDICATORS.items():
-
-        indicators[name] = get_indicator(
-            country_code,
-            code
-        )
+    return fetch_indicators_concurrently(
+        country_code=country_code,
+        indicators=PROFILE_INDICATORS,
+        max_workers=4
+    )
 
     return indicators
 

@@ -39,7 +39,7 @@ def test_historical_data_filtering():
     ]
 
     with patch(
-        "app.services.historical_data.get_indicator",
+        "app.services.concurrent_data.get_indicator",
         return_value=records
     ):
 

@@ -1,4 +1,6 @@
-from app.services.world_bank import get_indicator
+from app.services.concurrent_data import (
+    fetch_indicators_concurrently
+)
 
 
 HISTORICAL_INDICATORS = {
@@ -16,20 +18,20 @@ def get_historical_data(
 ) -> dict:
 
     if start_year > end_year:
+
         raise ValueError(
             "Start year cannot exceed end year"
         )
 
-    country_code = country_code.upper()
+    indicators = fetch_indicators_concurrently(
+        country_code=country_code,
+        indicators=HISTORICAL_INDICATORS,
+        max_workers=4
+    )
 
     historical_data = {}
 
-    for name, indicator in HISTORICAL_INDICATORS.items():
-
-        records = get_indicator(
-            country_code,
-            indicator
-        )
+    for name, records in indicators.items():
 
         filtered_records = [
             record
