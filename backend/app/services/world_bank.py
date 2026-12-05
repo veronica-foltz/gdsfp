@@ -1,14 +1,37 @@
 import httpx
 
+from app.utils.cache import TTLCache
+
 
 BASE_URL = "https://api.worldbank.org/v2"
 
 
-def get_indicator(country_code: str, indicator: str):
+economic_cache = TTLCache(
+    ttl=3600,
+    max_size=256
+)
+
+
+def get_indicator(
+    country_code: str,
+    indicator: str
+):
+
+    country_code = country_code.strip().upper()
+
+    indicator = indicator.strip().upper()
+
+    cache_key = f"{country_code}:{indicator}"
+
+    cached_data = economic_cache.get(cache_key)
+
+    if cached_data is not None:
+
+        return cached_data
 
     url = (
-        f"{BASE_URL}/country/{country_code}"
-        f"/indicator/{indicator}"
+        f"{BASE_URL}/country/"
+        f"{country_code}/indicator/{indicator}"
     )
 
     params = {
@@ -27,6 +50,7 @@ def get_indicator(country_code: str, indicator: str):
     data = response.json()
 
     if not isinstance(data, list) or len(data) < 2:
+
         return []
 
     records = data[1] or []
@@ -42,8 +66,27 @@ def get_indicator(country_code: str, indicator: str):
                 "value": record["value"]
             })
 
-    return sorted(
+    results = sorted(
         results,
         key=lambda item: item["year"],
         reverse=True
     )
+
+    if results:
+
+        economic_cache.set(
+            cache_key,
+            results
+        )
+
+    return results
+
+
+def get_cache_stats() -> dict:
+
+    return economic_cache.stats()
+
+
+def clear_economic_cache():
+
+    economic_cache.clear()

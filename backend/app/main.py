@@ -8,6 +8,7 @@ from app.routers import quantitative
 from app.routers import historical
 from app.routers import comparison
 from app.routers import backtesting
+from app.routers import system
 
 app = FastAPI(
     title="GDS&FP",
@@ -24,6 +25,7 @@ app.include_router(quantitative.router)
 app.include_router(historical.router)
 app.include_router(comparison.router)
 app.include_router(backtesting.router)
+app.include_router(system.router)
 
 @app.get("/")
 def root():
