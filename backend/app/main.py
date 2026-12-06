@@ -10,9 +10,10 @@ from app.routers import comparison
 from app.routers import backtesting
 from app.routers import system
 import logging
+from app.core.config import settings
 
 logging.basicConfig(
-    level=logging.INFO,
+    level=settings.log_level,
     format=(
         "%(asctime)s | "
         "%(levelname)s | "
@@ -22,9 +23,9 @@ logging.basicConfig(
 )
 
 app = FastAPI(
-    title="GDS&FP",
-    description="Global Debt Sustainability & Forecasting Platform",
-    version="0.1.0"
+    title=settings.app_name,
+    version=settings.app_version,
+    debug=settings.debug
 )
 
 app.include_router(forecast.router)

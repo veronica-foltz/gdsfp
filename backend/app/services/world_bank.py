@@ -5,15 +5,16 @@ from app.utils.cache import TTLCache
 import logging
 
 from app.utils.retry import request_with_retry
+from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
-BASE_URL = "https://api.worldbank.org/v2"
+BASE_URL = settings.world_bank_base_url
 
 
 economic_cache = TTLCache(
-    ttl=3600,
-    max_size=256
+    ttl=settings.cache_ttl,
+    max_size=settings.cache_max_size
 )
 
 
@@ -58,9 +59,9 @@ def get_indicator(
     response = request_with_retry(
         url=url,
         params=params,
-        timeout=15.0,
-        max_attempts=3,
-        base_delay=1.0
+        timeout=settings.api_timeout,
+        max_attempts=settings.api_max_attempts,
+        base_delay=settings.api_retry_delay
     )
 
     data = response.json()

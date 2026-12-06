@@ -13,6 +13,8 @@ from app.services.concurrent_data import (
     fetch_indicators_concurrently
 )
 
+from app.core.config import settings
+
 PROFILE_INDICATORS = {
     "gdp": "NY.GDP.MKTP.CD",
     "real_gdp_growth": "NY.GDP.MKTP.KD.ZG",
@@ -29,7 +31,7 @@ def get_country_indicators(
     return fetch_indicators_concurrently(
         country_code=country_code,
         indicators=PROFILE_INDICATORS,
-        max_workers=4
+        max_workers=settings.max_workers
     )
 
     return indicators

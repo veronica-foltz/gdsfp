@@ -2,6 +2,8 @@ from app.services.concurrent_data import (
     fetch_indicators_concurrently
 )
 
+from app.core.config import settings
+
 
 HISTORICAL_INDICATORS = {
     "real_gdp_growth": "NY.GDP.MKTP.KD.ZG",
@@ -26,7 +28,7 @@ def get_historical_data(
     indicators = fetch_indicators_concurrently(
         country_code=country_code,
         indicators=HISTORICAL_INDICATORS,
-        max_workers=4
+        max_workers=settings.max_workers
     )
 
     historical_data = {}
