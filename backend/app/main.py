@@ -9,6 +9,17 @@ from app.routers import historical
 from app.routers import comparison
 from app.routers import backtesting
 from app.routers import system
+import logging
+
+logging.basicConfig(
+    level=logging.INFO,
+    format=(
+        "%(asctime)s | "
+        "%(levelname)s | "
+        "%(name)s | "
+        "%(message)s"
+    )
+)
 
 app = FastAPI(
     title="GDS&FP",

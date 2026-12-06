@@ -2,6 +2,11 @@ import httpx
 
 from app.utils.cache import TTLCache
 
+import logging
+
+from app.utils.retry import request_with_retry
+
+logger = logging.getLogger(__name__)
 
 BASE_URL = "https://api.worldbank.org/v2"
 
@@ -26,8 +31,19 @@ def get_indicator(
     cached_data = economic_cache.get(cache_key)
 
     if cached_data is not None:
+            
+            logger.debug(
+            "Cache hit: %s",
+            cache_key
+            )
+            
+            logger.debug(
+            "Cache miss: %s",
+            cache_key
+            )
 
-        return cached_data
+    return cached_data
+
 
     url = (
         f"{BASE_URL}/country/"
@@ -39,13 +55,13 @@ def get_indicator(
         "per_page": 100
     }
 
-    response = httpx.get(
-        url,
+    response = request_with_retry(
+        url=url,
         params=params,
-        timeout=15.0
+        timeout=15.0,
+        max_attempts=3,
+        base_delay=1.0
     )
-
-    response.raise_for_status()
 
     data = response.json()
 
