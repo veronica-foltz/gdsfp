@@ -7,6 +7,10 @@ import logging
 from app.utils.retry import request_with_retry
 from app.core.config import settings
 
+from app.utils.validators import (
+    validate_country_code
+)
+
 logger = logging.getLogger(__name__)
 
 BASE_URL = settings.world_bank_base_url
@@ -23,7 +27,9 @@ def get_indicator(
     indicator: str
 ):
 
-    country_code = country_code.strip().upper()
+    country_code = validate_country_code(
+        country_code
+    )
 
     indicator = indicator.strip().upper()
 

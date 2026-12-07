@@ -12,6 +12,10 @@ from app.routers import system
 import logging
 from app.core.config import settings
 from fastapi.middleware.cors import CORSMiddleware
+from app.core.security import (
+    SecurityHeadersMiddleware,
+    RequestSizeMiddleware
+)
 
 logging.basicConfig(
     level=settings.log_level,
@@ -30,12 +34,20 @@ app = FastAPI(
 )
 
 app.add_middleware(
+    RequestSizeMiddleware
+)
+
+app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.allowed_origins,
     allow_credentials=False,
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["Content-Type", "Authorization"],
     max_age=600
+)
+
+app.add_middleware(
+    SecurityHeadersMiddleware
 )
 
 app.include_router(forecast.router)

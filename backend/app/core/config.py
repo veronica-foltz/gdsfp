@@ -83,5 +83,9 @@ class Settings(BaseSettings):
         "http://127.0.0.1:5173"
     ]
 
+    max_request_size: int = Field(
+        default=1048576,
+        gt=0
+    )
 
 settings = Settings()

@@ -17,6 +17,9 @@ from app.schemas.comparison import (
     CountryComparisonResponse
 )
 
+from app.utils.validators import (
+    validate_country_code
+)
 
 router = APIRouter(
     prefix="/comparison",
@@ -38,16 +41,7 @@ def compare_countries(
 
         for code, values in request.countries.items():
 
-            normalized_code = code.strip().upper()
-
-            if (
-                len(normalized_code) != 3
-                or not normalized_code.isalpha()
-                or not normalized_code.isascii()
-            ):
-                raise ValueError(
-                    "Country codes must contain three letters"
-                )
+            normalized_code = validate_country_code(code)
 
             if normalized_code in assumptions:
                 raise ValueError(

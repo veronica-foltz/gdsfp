@@ -29,6 +29,7 @@ INDICATORS = {
 def retrieve_economic_data(
     country_code: str,
     indicator: str
+
 ):
 
     if indicator not in INDICATORS:
@@ -55,6 +56,13 @@ def retrieve_economic_data(
         raise HTTPException(
             status_code=502,
             detail="World Bank API request failed"
+        )
+    
+    except ValueError as error:
+
+        raise HTTPException(
+            status_code=422,
+            detail=str(error)
         )
 
     if not records:
