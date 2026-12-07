@@ -11,6 +11,7 @@ from app.routers import backtesting
 from app.routers import system
 import logging
 from app.core.config import settings
+from fastapi.middleware.cors import CORSMiddleware
 
 logging.basicConfig(
     level=settings.log_level,
@@ -26,6 +27,15 @@ app = FastAPI(
     title=settings.app_name,
     version=settings.app_version,
     debug=settings.debug
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.allowed_origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type", "Authorization"],
+    max_age=600
 )
 
 app.include_router(forecast.router)
