@@ -10,15 +10,9 @@ import Dashboard from "./pages/Dashboard";
 import Forecast from "./pages/Forecast";
 import MonteCarlo from "./pages/MonteCarlo";
 import Sensitivity from "./pages/Sensitivity";
-
-function ComingSoon({ title }) {
-  return (
-    <div className="panel">
-      <h1>{title}</h1>
-      <p>This analytics module is under development.</p>
-    </div>
-  );
-}
+import CountryComparison from "./pages/CountryComparison";
+import ScenarioAnalysis from "./pages/ScenarioAnalysis";
+import Backtesting from "./pages/Backtesting";
 
 export default function App() {
   return (
@@ -39,6 +33,16 @@ export default function App() {
             />
 
             <Route
+              path="/countries"
+              element={<CountryComparison />}
+            />
+
+            <Route
+              path="/scenarios"
+              element={<ScenarioAnalysis />}
+            />
+
+            <Route
               path="/monte-carlo"
               element={<MonteCarlo />}
             />
@@ -49,30 +53,17 @@ export default function App() {
             />
 
             <Route
-              path="/countries"
-              element={
-                <ComingSoon title="Country Comparison" />
-              }
-            />
-
-            <Route
-              path="/scenarios"
-              element={
-                <ComingSoon title="Scenario Analysis" />
-              }
-            />
-
-            <Route
               path="/backtesting"
-              element={
-                <ComingSoon title="Historical Backtesting" />
-              }
+              element={<Backtesting />}
             />
 
             <Route
               path="*"
               element={
-                <ComingSoon title="Page Not Found" />
+                <div className="panel">
+                  <h1>Page Not Found</h1>
+                  <p>Select an analytics module from the sidebar.</p>
+                </div>
               }
             />
           </Routes>
