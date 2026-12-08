@@ -25,12 +25,9 @@ economic_cache = TTLCache(
 def get_indicator(
     country_code: str,
     indicator: str
-):
+) -> list:
 
-    country_code = validate_country_code(
-        country_code
-    )
-
+    country_code = validate_country_code(country_code)
     indicator = indicator.strip().upper()
 
     cache_key = f"{country_code}:{indicator}"
@@ -38,20 +35,10 @@ def get_indicator(
     cached_data = economic_cache.get(cache_key)
 
     if cached_data is not None:
-        logger.debug(
-            "Cache hit: %s",
-            cache_key
-        )
-
+        logger.debug("Cache hit: %s", cache_key)
         return cached_data
 
-    logger.debug(
-        "Cache miss: %s",
-        cache_key
-    )
-
-    return cached_data
-
+    logger.debug("Cache miss: %s", cache_key)
 
     url = (
         f"{BASE_URL}/country/"
@@ -74,7 +61,6 @@ def get_indicator(
     data = response.json()
 
     if not isinstance(data, list) or len(data) < 2:
-
         return []
 
     records = data[1] or []
@@ -82,9 +68,7 @@ def get_indicator(
     results = []
 
     for record in records:
-
         if record["value"] is not None:
-
             results.append({
                 "year": int(record["date"]),
                 "value": record["value"]
@@ -97,14 +81,9 @@ def get_indicator(
     )
 
     if results:
-
-        economic_cache.set(
-            cache_key,
-            results
-        )
+        economic_cache.set(cache_key, results)
 
     return results
-
 
 def get_cache_stats() -> dict:
 
