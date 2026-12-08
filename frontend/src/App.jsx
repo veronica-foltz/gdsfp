@@ -5,8 +5,11 @@ import {
 } from "react-router-dom";
 
 import Sidebar from "./components/Sidebar";
+
 import Dashboard from "./pages/Dashboard";
 import Forecast from "./pages/Forecast";
+import MonteCarlo from "./pages/MonteCarlo";
+import Sensitivity from "./pages/Sensitivity";
 
 function ComingSoon({ title }) {
   return (
@@ -25,26 +28,52 @@ export default function App() {
 
         <main className="main-content">
           <Routes>
-            <Route path="/" element={<Dashboard />} />
-            <Route path="/forecast" element={<Forecast />} />
+            <Route
+              path="/"
+              element={<Dashboard />}
+            />
 
-            {[
-              ["countries", "Country Comparison"],
-              ["scenarios", "Scenario Analysis"],
-              ["monte-carlo", "Monte Carlo Simulation"],
-              ["sensitivity", "Sensitivity Analysis"],
-              ["backtesting", "Historical Backtesting"],
-            ].map(([path, title]) => (
-              <Route
-                key={path}
-                path={`/${path}`}
-                element={<ComingSoon title={title} />}
-              />
-            ))}
+            <Route
+              path="/forecast"
+              element={<Forecast />}
+            />
+
+            <Route
+              path="/monte-carlo"
+              element={<MonteCarlo />}
+            />
+
+            <Route
+              path="/sensitivity"
+              element={<Sensitivity />}
+            />
+
+            <Route
+              path="/countries"
+              element={
+                <ComingSoon title="Country Comparison" />
+              }
+            />
+
+            <Route
+              path="/scenarios"
+              element={
+                <ComingSoon title="Scenario Analysis" />
+              }
+            />
+
+            <Route
+              path="/backtesting"
+              element={
+                <ComingSoon title="Historical Backtesting" />
+              }
+            />
 
             <Route
               path="*"
-              element={<ComingSoon title="Page Not Found" />}
+              element={
+                <ComingSoon title="Page Not Found" />
+              }
             />
           </Routes>
         </main>
