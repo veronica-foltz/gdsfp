@@ -38,16 +38,17 @@ def get_indicator(
     cached_data = economic_cache.get(cache_key)
 
     if cached_data is not None:
-            
-            logger.debug(
+        logger.debug(
             "Cache hit: %s",
             cache_key
-            )
-            
-            logger.debug(
-            "Cache miss: %s",
-            cache_key
-            )
+        )
+
+        return cached_data
+
+    logger.debug(
+        "Cache miss: %s",
+        cache_key
+    )
 
     return cached_data
 
