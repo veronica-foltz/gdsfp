@@ -16,6 +16,7 @@ from app.core.security import (
     SecurityHeadersMiddleware,
     RequestSizeMiddleware
 )
+from app.routers import data_sources
 
 logging.basicConfig(
     level=settings.log_level,
@@ -60,6 +61,7 @@ app.include_router(historical.router)
 app.include_router(comparison.router)
 app.include_router(backtesting.router)
 app.include_router(system.router)
+app.include_router(data_sources.router)
 
 @app.get("/")
 def root():
