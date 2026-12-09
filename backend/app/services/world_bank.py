@@ -47,7 +47,8 @@ def get_indicator(
 
     params = {
         "format": "json",
-        "per_page": 100
+        "per_page": 100,
+        "source": 2
     }
 
     response = request_with_retry(

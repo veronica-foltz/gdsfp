@@ -13,6 +13,8 @@ import {
   getHealth,
 } from "../services/api";
 
+//import DebtDataExplorer from "../components/DebtDataExplorer";
+
 export default function Dashboard() {
   const [profile, setProfile] = useState(null);
   const [health, setHealth] = useState("Checking");
@@ -102,6 +104,8 @@ export default function Dashboard() {
           icon={Globe}
         />
       </div>
+
+      {/*<DebtDataExplorer />*/}
 
       <div className="panel">
         <h2>Financial Analytics Workspace</h2>
