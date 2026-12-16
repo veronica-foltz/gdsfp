@@ -2,7 +2,10 @@ import httpx
 import logging
 
 from app.utils.cache import TTLCache
-from app.utils.retry import request_with_retry
+from app.utils.retry import (
+    request_with_retry,
+    RETRYABLE_STATUS_CODES
+)
 from app.core.config import settings
 from app.utils.validators import validate_country_code
 
@@ -54,7 +57,11 @@ def get_indicator(
             base_delay=settings.api_retry_delay
         )
 
-    except httpx.TransportError:
+    except (httpx.TransportError, httpx.HTTPStatusError) as error:
+
+        if isinstance(error, httpx.HTTPStatusError):
+            if error.response.status_code not in RETRYABLE_STATUS_CODES:
+                raise
 
         logger.warning(
             "World Bank primary request failed for %s. "
