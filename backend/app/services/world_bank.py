@@ -1,20 +1,14 @@
 import httpx
-
-from app.utils.cache import TTLCache
-
 import logging
 
+from app.utils.cache import TTLCache
 from app.utils.retry import request_with_retry
 from app.core.config import settings
-
-from app.utils.validators import (
-    validate_country_code
-)
+from app.utils.validators import validate_country_code
 
 logger = logging.getLogger(__name__)
 
 BASE_URL = settings.world_bank_base_url
-
 
 economic_cache = TTLCache(
     ttl=settings.cache_ttl,
@@ -51,24 +45,55 @@ def get_indicator(
         "source": 2
     }
 
-    response = request_with_retry(
-        url=url,
-        params=params,
-        timeout=settings.api_timeout,
-        max_attempts=settings.api_max_attempts,
-        base_delay=settings.api_retry_delay
-    )
+    try:
+        response = request_with_retry(
+            url=url,
+            params=params,
+            timeout=settings.api_timeout,
+            max_attempts=1,
+            base_delay=settings.api_retry_delay
+        )
+
+    except httpx.TransportError:
+
+        logger.warning(
+            "World Bank primary request failed for %s. "
+            "Attempting fallback.",
+            cache_key
+        )
+
+        fallback_params = {
+            "format": "json",
+            "per_page": 100
+        }
+
+        response = request_with_retry(
+            url=url,
+            params=fallback_params,
+            timeout=settings.api_timeout,
+            max_attempts=settings.api_max_attempts,
+            base_delay=settings.api_retry_delay
+        )
 
     data = response.json()
 
     if not isinstance(data, list) or len(data) < 2:
         return []
 
+    metadata = data[0]
+
+    if not isinstance(metadata, dict):
+        raise ValueError("Invalid World Bank metadata")
+
+    if str(metadata.get("sourceid")) != "2":
+        raise ValueError("Unexpected World Bank data source")
+
     records = data[1] or []
 
     results = []
 
     for record in records:
+
         if record["value"] is not None:
             results.append({
                 "year": int(record["date"]),
@@ -86,11 +111,10 @@ def get_indicator(
 
     return results
 
-def get_cache_stats() -> dict:
 
+def get_cache_stats() -> dict:
     return economic_cache.stats()
 
 
 def clear_economic_cache():
-
     economic_cache.clear()
