@@ -1,9 +1,7 @@
 import { useState } from "react";
-import axios from "axios";
+import { compareCountries } from "../services/api";
 import AnalyticsChart from "../components/AnalyticsChart";
 import NumberField from "../components/NumberField";
-
-const API = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 
 const colors = [
   "#38bdf8",
@@ -67,19 +65,16 @@ export default function CountryComparison() {
         };
       }
 
-      const response = await axios.post(
-        `${API}/comparison/countries`,
-        {
+      const response = await compareCountries({
           countries: assumptions,
           years: Number(years),
           stress_threshold: Number(threshold) / 100,
           ranking_metric: metric,
           descending: true,
-        }
-      );
+      });
 
       setResult({
-        ...response.data,
+        ...response,
         threshold: Number(threshold),
       });
     } catch (err) {
@@ -89,8 +84,10 @@ export default function CountryComparison() {
         typeof detail === "string"
           ? detail
           : err.response
-            ? "Country comparison failed."
-            : err.message
+            ? `Country comparison failed (HTTP ${err.response.status}). Please try again.`
+            : err.code === "ECONNABORTED"
+              ? "Economic data retrieval timed out. Try fewer countries or retry in a moment."
+              : err.message
       );
     } finally {
       setLoading(false);
@@ -333,6 +330,7 @@ export default function CountryComparison() {
 
       <p className="disclaimer">
         Source: World Bank central government debt data.
+        Each forecast uses the latest common year for debt and GDP growth data.
         Countries may have different reporting years.
         Forecasts use historical nominal GDP growth and
         user-defined fiscal assumptions. Rankings are
