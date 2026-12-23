@@ -451,3 +451,11 @@ form > label {
     grid-template-columns: 1fr;
   }
 }
+
+/* Classical institutional typography; existing layout and palette retained. */
+:root { --heading-font: "Baskerville", "Libre Baskerville", "Times New Roman", serif; }
+h1, h2, h3, h4, h5, h6, .section-title { font-family: var(--heading-font); font-weight: 400; }
+.brand h2 { font-family: var(--heading-font); font-weight: 400; letter-spacing: .045em; }
+.brand span { letter-spacing: .08em; }
+.stat-card h2 { font-family: Inter, Arial, sans-serif; font-weight: 600; }
+button, input, select, textarea { font-family: inherit; }
